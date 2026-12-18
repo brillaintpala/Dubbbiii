@@ -6,6 +6,11 @@ on:
     tags: [ "v*" ]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag, for example v0.1.0. Leave blank to build an artifact only."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -38,9 +43,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
-          name: Dubbbiii ${{ github.ref_name }}
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          target_commitish: main
+          name: Dubbbiii ${{ inputs.release_tag || github.ref_name }}
           generate_release_notes: true
           files: app/build/outputs/apk/debug/*.apk
